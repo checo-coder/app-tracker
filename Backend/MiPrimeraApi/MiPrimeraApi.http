@@ -1,0 +1,75 @@
+@MiPrimeraApi_HostAddress = http://localhost:5078
+@token = PEGA_AQUI_TU_JWT
+
+### 1. Login para obtener el token JWT
+POST {{MiPrimeraApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@ejemplo.com",
+  "password": "Password123"
+}
+
+### 2. Crear una Persona vinculada a un módulo ESP32 (Protegido)
+POST {{MiPrimeraApi_HostAddress}}/api/personas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan Pérez",
+  "fechaNacimiento": "2015-05-14",
+  "email": null,
+  "dispositivoId": "ESP32-GPS-001",
+  "bateriaDispositivo": 95
+}
+
+### 3. Listar Personas del usuario autenticado (Protegido)
+GET {{MiPrimeraApi_HostAddress}}/api/personas
+Authorization: Bearer {{token}}
+
+### 4. Crear una Geocerca / Zona Prohibida (Protegido)
+POST {{MiPrimeraApi_HostAddress}}/api/geocercas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Zona Peligrosa Centro",
+  "latitud": 19.432608,
+  "longitud": -99.133209,
+  "radioMetros": 100,
+  "personaId": 1,
+  "estado": "Activo",
+  "color": "#FF0055"
+}
+
+### 5. Listar Geocercas (Protegido)
+GET {{MiPrimeraApi_HostAddress}}/api/geocercas?personaId=1
+Authorization: Bearer {{token}}
+
+### 6. ESP32 envía ubicación DENTRO de la geocerca (dispara alerta automática por Haversine)
+POST {{MiPrimeraApi_HostAddress}}/api/ubicaciones
+Content-Type: application/json
+
+{
+  "dispositivoId": "ESP32-GPS-001",
+  "latitud": 19.432800,
+  "longitud": -99.133100,
+  "velocidadKM": 4.5,
+  "bateriaDispositivo": 92
+}
+
+### 7. Consultar última ubicación en tiempo real (Protegido)
+GET {{MiPrimeraApi_HostAddress}}/api/ubicaciones/persona/1/ultima
+Authorization: Bearer {{token}}
+
+### 8. Consultar historial de ubicaciones (Protegido)
+GET {{MiPrimeraApi_HostAddress}}/api/ubicaciones/persona/1?limite=50
+Authorization: Bearer {{token}}
+
+### 9. Consultar Alertas no leídas generadas automáticamente (Protegido)
+GET {{MiPrimeraApi_HostAddress}}/api/alertas?soloNoLeidas=true
+Authorization: Bearer {{token}}
+
+### 10. Marcar una Alerta como leída (Protegido)
+PATCH {{MiPrimeraApi_HostAddress}}/api/alertas/1/leer
+Authorization: Bearer {{token}}
